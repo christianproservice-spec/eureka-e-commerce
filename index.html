@@ -83,5 +83,45 @@
 <label aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden">No rellenar<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label><h3>Inicia una conversación</h3><p>Los campos marcados con * son obligatorios.</p><div class="form-row"><label>Nombre y apellidos *<input name="name" required autocomplete="name" placeholder="Tu nombre"></label><label>Empresa *<input name="company" required autocomplete="organization" placeholder="Nombre de la empresa"></label></div><div class="form-row"><label>Correo electrónico *<input type="email" name="email" required autocomplete="email" placeholder="nombre@empresa.com"></label><label>Teléfono / WhatsApp *<input type="tel" name="phone" required autocomplete="tel" placeholder="Con prefijo internacional"></label></div><div class="form-row"><label>País *<input name="country" required autocomplete="country-name" placeholder="País"></label><label>Web de la empresa<input type="url" name="website" placeholder="https://"></label></div><label>¿Qué tipo de colaboración buscas?<select name="interest"><option value="">Selecciona una opción</option><option>Soy proveedor o fabricante</option><option>Soy distribuidor o comprador</option><option>Representación comercial</option><option>Estudio de mercado / expansión</option><option>Otra colaboración</option></select></label><label>Sector de actividad<select name="sector"><option value="">Selecciona un sector</option><option>Cosmética y cuidado personal</option><option>Nutrición y suplementación</option><option>Alimentación y bebidas</option><option>Productos de consumo</option><option>Productos naturales y ecológicos</option><option>Otros sectores industriales</option></select></label><label>Cuéntanos brevemente tu proyecto<textarea name="message" rows="4" placeholder="Productos, mercados de interés, necesidades..."></textarea></label><label class="consent"><input type="checkbox" name="privacy_consent" value="accepted" required> Autorizo el uso de mis datos para que EUREKA E-COMMERCE pueda responder a esta solicitud comercial.</label><button class="btn btn-gold" type="submit">Enviar solicitud comercial <span>↗</span></button><div class="form-feedback" id="form-feedback" role="status"></div><small>El envío se gestiona mediante FormSubmit y llegará a info@eureka-e-commerce.online. No incluyas datos sensibles. Antes de activar públicamente la recepción de solicitudes debemos publicar la política de privacidad con la identidad y los datos reales del responsable del tratamiento.</small></form></section>
 </main>
 <footer class="footer"><div class="footer-main"><div class="footer-brand"><img src="./assets/logo-eureka.png" alt="EUREKA E-COMMERCE" width="1210" height="655" loading="lazy" decoding="async"><p>Conectamos empresas. Abrimos mercados.</p></div><div><b>Explora</b><a href="#nosotros">Quiénes somos</a><a href="#servicios">Servicios</a><a href="#sectores">Sectores</a></div><div><b>Colabora</b><a href="#proveedores">Proveedores</a><a href="#distribuidores">Distribuidores</a><a href="#mercados">Mercados</a></div><div><b>Contacto</b><a href="#contacto">Formulario comercial</a><span>Europa · Comercio B2B</span></div></div><div class="footer-bottom"><span>© <span id="year"></span> EUREKA E-COMMERCE. Todos los derechos reservados.</span><span>Connecting Suppliers. Expanding Markets.</span></div></footer>
+<script>
+(() => {
+  const form = document.getElementById('lead-form');
+  const feedback = document.getElementById('form-feedback');
+  const button = form.querySelector('button[type="submit"]');
+  const original = button.innerHTML;
+  let busy = false;
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (busy || !form.reportValidity()) return;
+    busy = true;
+    button.disabled = true;
+    button.textContent = 'Enviando solicitud…';
+    form.setAttribute('aria-busy', 'true');
+    feedback.textContent = 'Estamos procesando tu solicitud. Por favor, espera.';
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const data = Object.fromEntries(new FormData(form));
+      delete data._next;
+      const response = await fetch('https://formsubmit.co/ajax/info@eureka-e-commerce.online', {
+        method: 'POST', headers: {'Content-Type': 'application/json', 'Accept': 'application/json'},
+        body: JSON.stringify(data), signal: controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || !(result.success === true || result.success === 'true')) throw new Error('Unconfirmed');
+      window.location.assign('./gracias.html');
+    } catch (error) {
+      feedback.textContent = 'No hemos podido confirmar el envío. Es posible que se haya recibido. Si el problema continúa, contacta con info@eureka-e-commerce.online.';
+      button.disabled = false;
+      button.innerHTML = original;
+      busy = false;
+    } finally {
+      clearTimeout(timeout);
+      form.removeAttribute('aria-busy');
+    }
+  }, true);
+})();
+</script>
 <script src="script.js"></script>
 </body></html>

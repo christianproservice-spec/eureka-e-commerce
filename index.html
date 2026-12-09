@@ -104,6 +104,7 @@
         body: data, signal: controller.signal
       });
       if (!response.ok) throw new Error('Unconfirmed');
+      try { if (window.eurekaAdvertisingConsent?.()) sessionStorage.setItem('eureka_confirmed_lead', String(Date.now())); } catch {}
       window.location.assign('./gracias.html');
     } catch (error) {
       feedback.textContent = 'No hemos podido confirmar el envío. Es posible que se haya recibido. Si el problema continúa, contacta con info@eureka-e-commerce.online.';

@@ -14,7 +14,7 @@
     if(pendingLead) {pendingLead=false;fbq('track','Lead');}
   }
   let pendingLead=false;
-  try{if(location.pathname.endsWith('/gracias.html')){const t=Number(sessionStorage.getItem('eureka_confirmed_lead'));sessionStorage.removeItem('eureka_confirmed_lead');pendingLead=t>0&&Date.now()-t<120000&&window.eurekaAdvertisingConsent();}}catch{}
+  try{if(/^\/gracias(?:\.html)?\/?$/.test(location.pathname)){const t=Number(sessionStorage.getItem('eureka_confirmed_lead'));sessionStorage.removeItem('eureka_confirmed_lead');pendingLead=t>0&&Date.now()-t<120000&&window.eurekaAdvertisingConsent();}}catch{}
   window.addEventListener('eureka:consent',e=>{if(e.detail.advertising)start();else{pendingLead=false;if(started&&window.fbq)fbq('consent','revoke');clearCookies();}});
   if(window.eurekaAdvertisingConsent())start();else clearCookies();
 })();

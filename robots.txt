@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://eureka-e-commerce.online/sitemap.xml
